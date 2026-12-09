@@ -808,6 +808,14 @@
                   isCreatingInvoice ? "Creating invoice..." : t("ContinuePay")
                 }}
               </button>
+              <ShopCardButton
+                :mode="isShippingVisible ? 'shipping' : 'local'"
+                :order-id="randomid"
+                :customer="{
+                  name: `${firstname} ${lastname}`.trim(),
+                  email, address, apartment, city, postalcode, region, country, localidentity,
+                }"
+              />
 
               <p
                 v-if="invoiceError"

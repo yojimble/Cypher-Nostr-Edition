@@ -31,6 +31,7 @@
       </div>
 
 
+    <ShopCardReturn />
     <CartSimple v-if="data.cart == 'simple'" />
     <CartNew v-if="data.cart == 'latest'" />
     <CartBitcoinconnect v-if="data.cart == 'bitcoinconnect'" />

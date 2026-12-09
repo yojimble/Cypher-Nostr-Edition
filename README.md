@@ -74,3 +74,13 @@ Set `shipping.enabled` to `true` in `config/setup.json` and edit `zones`. Prices
 - `freeOver`: optional. Orders of this value or more ship free.
 
 Local pickup is always free.
+
+## Card payments (Stripe)
+
+Off by default. Card payments need a host that runs server code (Netlify, Vercel, Cloudflare or a Node server, on Node 22 or later), not purely static hosting.
+
+1. Set `stripe.enabled` to `true` in `config/setup.json`.
+2. Set `STRIPE_SECRET_KEY` as an environment variable (locally, in `.env`). Start with a test key, `sk_test_...`.
+3. In Stripe, add a webhook endpoint `https://your-site/api/stripe/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`, and set its signing secret as `STRIPE_WEBHOOK_SECRET`. Without this you are paid but get no order message.
+
+Prices are read from your listings on the server, and must be in the shop's `fiat.denomination`.

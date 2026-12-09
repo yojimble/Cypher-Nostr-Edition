@@ -645,6 +645,13 @@
               >
                 {{ t("ContinuePay") }}
               </button>
+              <ShopCardButton
+                :order-id="randomid"
+                :customer="{
+                  name: `${firstname} ${lastname}`.trim(),
+                  email, address, apartment, city, postalcode, region, country,
+                }"
+              />
 
               <p
                 v-if="orderDispatchMessage"

@@ -1,4 +1,5 @@
 import { bech32 } from "bech32";
+import { resolveInboxRelays } from "./nostrRelays";
 import { wrapEvent } from "nostr-tools/nip17";
 import { SimplePool } from "nostr-tools/pool";
 import { generateSecretKey } from "nostr-tools/pure";
