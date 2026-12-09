@@ -87,4 +87,8 @@ Prices are read from your listings on the server, and must be in the shop's `fia
 
 ## Stock is not updated automatically
 
-The site never changes your stock. It only reads the counts on your Nostr listings, and this applies to Lightning, Bitcoin and card sales alike. **After each sale, the merchant must update the listing by hand** (lower the stock, or mark it sold) in whatever tool they use to publish listings. Until then the item still shows as available and can be bought again.
+The site never changes your stock by itself. This applies to Lightning, Bitcoin and card sales alike. **After each sale, the merchant must update the stock**, or the item still shows as available and can be bought again.
+
+Each order message ends with an "Update stock" link. Once you have been paid, open it, check the new count, and sign with your own Nostr key, using a browser extension (NIP-07) or a bunker link (NIP-46). The updated listing is published to your relays. Your private key is never given to the site or its host. Listings without a stock count have to be changed in your listing tool.
+
+A bunker link is remembered in that browser, so only use your own device. In your signer, allow this app to sign listings (kind 30402) only.

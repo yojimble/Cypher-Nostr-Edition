@@ -54,7 +54,11 @@ export default defineEventHandler(async (event) => {
       fiatCurrency: order.currency,
     },
     timestamp: Date.now(),
-  }).replace(/\nTotal BTC: .*$/, "");
+    siteUrl: getRequestURL(event, {
+      xForwardedHost: true,
+      xForwardedProto: true,
+    }).origin,
+  }).replace(/\nTotal BTC: .*/, "");
 
   // throwing here makes Stripe retry, so a paid order isn't lost
   await dispatchOrderNotification(

@@ -1,5 +1,6 @@
 import { bech32 } from "bech32";
 import { resolveInboxRelays } from "./nostrRelays";
+import { stockUrl } from "./stock";
 import { wrapEvent } from "nostr-tools/nip17";
 import { SimplePool } from "nostr-tools/pool";
 import { generateSecretKey } from "nostr-tools/pure";
@@ -32,11 +33,14 @@ export const buildOrderMessage = ({
   items,
   totals,
   timestamp,
+  siteUrl = globalThis.location?.origin,
 }) => {
   const safeItems = Array.isArray(items) ? items : [];
   const itemLines = safeItems.length
     ? safeItems.map(formatItemLine).join("\n")
     : "No cart items found";
+
+  const link = stockUrl(siteUrl, orderId, safeItems);
 
   return [
     `Order ID: ${orderId || "unknown"}`,
@@ -62,6 +66,7 @@ export const buildOrderMessage = ({
     `Shipping: ${Number(totals.shippingFiat || 0).toFixed(2)} ${totals.fiatSymbol || totals.fiatCurrency || ""}`,
     `Total fiat: ${Number(totals.totalFiat || 0).toFixed(2)} ${totals.fiatSymbol || totals.fiatCurrency || ""}`,
     `Total BTC: ${Number(totals.totalBtc || 0).toFixed(8)} BTC`,
+    ...(link ? ["", `Update stock once paid: ${link}`] : []),
   ].join("\n");
 };
 

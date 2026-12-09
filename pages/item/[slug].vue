@@ -280,6 +280,7 @@ function cartAddStore() {
   if (event.value && !isOutOfStock.value) {
     addToCart({
       id: event.value.id,
+      d: event.value.tags.find((tag) => tag[0] === "d")?.[1],
       amount: 1,
       image: event.value.images ? event.value.images[0] : null,
       title: event.value.title,

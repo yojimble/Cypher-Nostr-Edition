@@ -4,8 +4,8 @@ import { defineStore } from 'pinia'
 export const useProjectStore = defineStore('setupStore', () => {
   const cartItems = ref([]);
 
-  const addToCart = (item: { id: number; amount: number, image: string, variation: string, title: string, price: number, shipprice: number }) => {
-    const { id, amount, image, variation, title, price, shipprice } = item;
+  const addToCart = (item: { id: number; d?: string; amount: number, image: string, variation: string, title: string, price: number, shipprice: number }) => {
+    const { id, d, amount, image, variation, title, price, shipprice } = item;
     
     // Find existing item in the cart that matches both id and variation
     const existingItem = cartItems.value.find((cartItem) => cartItem.id === id && cartItem.variation === variation);
@@ -15,7 +15,7 @@ export const useProjectStore = defineStore('setupStore', () => {
       existingItem.amount += amount;
     } else {
       // If the item doesn't exist, add it to the cart
-      cartItems.value.push({ id, amount, image, title, variation, price, shipprice });
+      cartItems.value.push({ id, d, amount, image, title, variation, price, shipprice });
     }
   };
   

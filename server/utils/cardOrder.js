@@ -70,6 +70,7 @@ export const priceOrder = (request, listings, config) => {
       throw new OrderError(`Not enough stock of "${title}".`);
     }
     return {
+      d: tag(listing, "d")?.[1],
       title,
       variation: text(item.variation, 60),
       amount,
