@@ -84,3 +84,7 @@ Off by default. Card payments need a host that runs server code (Netlify, Vercel
 3. In Stripe, add a webhook endpoint `https://your-site/api/stripe/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`, and set its signing secret as `STRIPE_WEBHOOK_SECRET`. Without this you are paid but get no order message.
 
 Prices are read from your listings on the server, and must be in the shop's `fiat.denomination`.
+
+## Stock is not updated automatically
+
+The site never changes your stock. It only reads the counts on your Nostr listings, and this applies to Lightning, Bitcoin and card sales alike. **After each sale, the merchant must update the listing by hand** (lower the stock, or mark it sold) in whatever tool they use to publish listings. Until then the item still shows as available and can be bought again.
