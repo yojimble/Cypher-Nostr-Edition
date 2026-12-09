@@ -146,7 +146,7 @@
                     v-if="filtersList == 'Bitcoin'"
                     class="text-right text-xl font-medium text-gray-900"
                   >
-                    {{ (totalPrice * btcprices).toFixed(8) }}
+                    {{ ((totalPrice + orderShipping) * btcprices).toFixed(8) }}
                     <BitcoinIcon
                       class="h-6 w-6 inline -mt-2"
                       aria-hidden="true"
@@ -157,7 +157,7 @@
                     v-if="filtersList == 'Sats'"
                     class="text-right text-xl font-medium text-gray-900"
                   >
-                    {{ (totalPrice * btcprices * 100000000).toFixed(0) }}
+                    {{ ((totalPrice + orderShipping) * btcprices * 100000000).toFixed(0) }}
                     <SatoshiV2Icon
                       class="h-6 w-6 inline -mt-2"
                       aria-hidden="true"
@@ -170,7 +170,7 @@
                     "
                     class="text-right text-xl font-medium text-gray-900"
                   >
-                    {{ totalPrice }} {{ ticker.fiat.symbol }}
+                    {{ (totalPrice + orderShipping) }} {{ ticker.fiat.symbol }}
                   </dd>
 
                   <dd
@@ -179,10 +179,16 @@
                     "
                     class="text-right text-xl font-medium text-gray-900"
                   >
-                    {{ (totalPrice * btcusdprices).toFixed(2) }} $
+                    {{ ((totalPrice + orderShipping) * btcusdprices).toFixed(2) }} $
                   </dd>
                 </div>
               </dl>
+            <p
+                v-if="orderShipping"
+                class="pb-4 text-right text-sm text-gray-600"
+              >
+                ⛴️ {{ orderShipping.toFixed(2) }} {{ ticker.fiat.symbol }}
+              </p>
             </div>
           </div>
 
@@ -354,7 +360,7 @@
                     >
                     <div class="mt-1">
                       <input
-                        type="text"
+                        type="email"
                         v-model="email"
                         id="email"
                         name="email"
@@ -460,14 +466,7 @@
                       >{{ t("Country") }}</label
                     >
                     <div class="mt-1">
-                      <input
-                        type="text"
-                        v-model="country"
-                        id="country"
-                        name="country"
-                        autocomplete="country"
-                        class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:text-black"
-                      />
+                      <UiCountrySelect v-model="country" :subtotal="getCartTotal()" />
                     </div>
                   </div>
                 </div>
@@ -671,7 +670,7 @@
                               >{{ address }} {{ apartment }}</span
                             >
                             <span class="block"
-                              >{{ postalcode }} {{ city }}, {{ country }}
+                              >{{ postalcode }} {{ city }}, {{ countryName(country) }}
                               {{ region }}</span
                             >
                           </address>
@@ -684,7 +683,9 @@
                         <dd class="mt-2 text-gray-700 dark:text-white">
                           <address class="not-italic">
                             <span class="block">{{
-                              t("free_global_shipping")
+                              totalShipPrice
+                                ? `${totalShipPrice.toFixed(2)} ${ticker.fiat.symbol}`
+                                : t("free_global_shipping")
                             }}</span>
                             <span class="block"
                               >{{ t("order_shipping_time") }}
@@ -783,7 +784,7 @@
                         class="text-gray-900 dark:text-white"
                         v-if="ticker.fiat.denomination != 'BTC'"
                       >
-                        {{ totalPrice.toFixed(2) }} {{ ticker.fiat.symbol }}
+                        {{ (totalPrice + orderShipping).toFixed(2) }} {{ ticker.fiat.symbol }}
                       </dd>
                       <dd
                         class="text-gray-900 dark:text-white"
@@ -864,6 +865,11 @@
 
 <script setup>
 import {
+  countryName,
+  shippingCost,
+  shippingEnabled,
+} from "~/utils/shipping";
+import {
   BitcoinIcon,
   SatoshiV2Icon,
   NoDollarsIcon,
@@ -936,7 +942,9 @@ const fiatToUsdRate = rates.fiatToUsd;
 const store = useProjectStore();
 const getCartTotal = () => Number(store.getTotalPrice?.() ?? 0) || 0;
 const getCartShippingTotal = () =>
-  Number(store.getTotalShippingCost?.() ?? 0) || 0;
+  shippingEnabled(data)
+    ? (shippingCost(data, country.value, getCartTotal()) ?? 0)
+    : Number(store.getTotalShippingCost?.() ?? 0) || 0;
 const calculateTotalPriceBtc = (includeShipping) => {
   const fiatTotal = includeShipping
     ? getCartTotal() + getCartShippingTotal()
@@ -946,6 +954,12 @@ const calculateTotalPriceBtc = (includeShipping) => {
 
 const totalPrice = ref(getCartTotal());
 const totalShipPrice = ref(getCartShippingTotal());
+watch(country, () => {
+  totalShipPrice.value = getCartShippingTotal();
+});
+const orderShipping = computed(() =>
+  isShippingVisible.value ? totalShipPrice.value : 0,
+);
 const orderDispatchState = ref("");
 const orderDispatchMessage = ref("");
 
@@ -1086,7 +1100,7 @@ async function paymentstart() {
       city: city.value,
       postalcode: postalcode.value,
       region: region.value,
-      country: country.value,
+      country: countryName(country.value),
       localidentity: localidentity.value,
     },
     items: store.cartItems,
@@ -1227,7 +1241,7 @@ const { t } = useI18n({ useScope: "local" });
     "payment_instructions": "Vælg din betalingsmetode for at afslutte din ordre.",
     "final_thank_you_note": "Tak fordi du bestilte ting 🎉!",
     "order_registered_note": "Din ordre med id er registreret, for at afslutte din ordre bedes du fortsætte med at vælge onchain eller lightning betaling. Når betalingen er verificeret, vil vi sende din ordre hurtigst muligt.",
-    "Email": "Lightning Address",
+    "Email": "E-mail",
     "confirmation_note": "Jeg bekræfter, at ovenstående oplysninger er korrekte og accepterer",
     "shipping": "forsendelse",
     "TOS": "TOS",
@@ -1277,7 +1291,7 @@ const { t } = useI18n({ useScope: "local" });
     "payment_instructions": "Wählen Sie Ihre Zahlungsmethode, um Ihre Bestellung abzuschließen.",
     "final_thank_you_note": "Vielen Dank für Ihre Bestellung 🎉!",
     "order_registered_note": "Ihre Bestellung mit der ID wurde registriert, um Ihre Bestellung abzuschließen, wählen Sie bitte Onchain- oder Lightning-Zahlung. Sobald die Zahlung bestätigt ist, versenden wir Ihre Bestellung so schnell wie möglich.",
-    "Email": "Lightning Address",
+    "Email": "E-Mail",
     "I confirm the above information is correct and agree with the": "Ich bestätige, dass die obigen Informationen korrekt sind und stimme",
     "shipping": "dem Versand",
     "TOS": "TOS zu",
@@ -1327,7 +1341,7 @@ const { t } = useI18n({ useScope: "local" });
     "payment_instructions": "Choose your payment method to finish your order.",
     "final_thank_you_note": "Thank you for ordering stuff 🎉!",
     "order_registered_note": "Your order with id has been registered, to finish your order please continue by choosing onchain or lightning payment. Once payment has been verified we will ship your order as soon as possible.",
-    "Email": "Lightning Address",
+    "Email": "Email",
     "I confirm the above information is correct and agree with the": "I confirm the above information is correct and agree with the",
     "shipping": "shipping",
     "TOS": "TOS",
@@ -1377,7 +1391,7 @@ const { t } = useI18n({ useScope: "local" });
     "payment_instructions": "Elija su método de pago para finalizar su pedido.",
     "final_thank_you_note": "¡Gracias por ordenar cosas 🎉!",
     "order_registered_note": "Su pedido con id ha sido registrado, para finalizar su pedido, por favor continúe eligiendo el pago onchain o lightning. Una vez verificado el pago, enviaremos su pedido lo antes posible.",
-    "Email": "Lightning Address",
+    "Email": "Correo electrónico",
     "I confirm the above information is correct and agree with the": "Confirmo que la información anterior es correcta y estoy de acuerdo con",
     "shipping": "el envío",
     "TOS": "TOS",
@@ -1427,7 +1441,7 @@ const { t } = useI18n({ useScope: "local" });
     "payment_instructions": "Choisissez votre méthode de paiement pour terminer votre commande.",
     "final_thank_you_note": "Merci d'avoir commandé des articles 🎉!",
     "order_registered_note": "Votre commande avec l'ID a été enregistrée, pour finaliser votre commande, veuillez continuer en choisissant le paiement onchain ou lightning. Une fois le paiement vérifié, nous expédierons votre commande dès que possible.",
-    "Email": "Lightning Address",
+    "Email": "E-mail",
     "I confirm the above information is correct and agree with the": "Je confirme que les informations ci-dessus sont correctes et j'accepte",
     "shipping": "les conditions de livraison",
     "TOS": "TOS",
@@ -1477,7 +1491,7 @@ const { t } = useI18n({ useScope: "local" });
     "payment_instructions": "Kies uw betaalmethode om uw bestelling af te ronden.",
     "final_thank_you_note": "Bedankt voor het bestellen van dingen 🎉!",
     "order_registered_note": "Je bestelling met id is geregistreerd, om je bestelling af te ronden, ga je verder door te kiezen voor onchain- of lightningbetaling. Zodra de betaling is geverifieerd, verzenden we je bestelling zo snel mogelijk.",
-    "Email": "Lightning Address",
+    "Email": "E-mail",
     "I confirm the above information is correct and agree with the": "Ik bevestig dat bovenstaande informatie correct is en ga akkoord met de",
     "shipping": "verzendvoorwaarden",
     "TOS": "TOS",
@@ -1527,7 +1541,7 @@ const { t } = useI18n({ useScope: "local" });
     "payment_instructions": "Escolha seu método de pagamento para finalizar seu pedido.",
     "final_thank_you_note": "Obrigado por encomendar coisas 🎉!",
     "order_registered_note": "Seu pedido com id foi registrado, para finalizar seu pedido por favor continue escolhendo pagamento onchain ou lightning. Assim que o pagamento for verificado, enviaremos seu pedido o mais rápido possível.",
-    "Email": "Lightning Address",
+    "Email": "E-mail",
     "I confirm the above information is correct and agree with the": "Confirmo que as informações acima estão corretas e concordo com os",
     "shipping": "termos de envio",
     "TOS": "TOS",

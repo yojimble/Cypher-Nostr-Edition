@@ -61,5 +61,17 @@
   "hideOutOfStock": false,
   "shopfilters": {
     "specs": []
+  },
+  "shipping": {
+    "enabled": false,
+    "zones": [
+      { "name": "UK", "countries": ["GB"], "price": 3.5, "freeOver": 50 },
+      {
+        "name": "Europe",
+        "countries": ["AT", "BE", "BG", "CH", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IS", "IT", "LT", "LU", "LV", "MT", "NL", "NO", "PL", "PT", "RO", "SE", "SI", "SK"],
+        "brackets": [{ "upTo": 30, "price": 9 }, { "upTo": 100, "price": 12 }, { "price": 15 }]
+      },
+      { "name": "Rest of world", "countries": ["*"], "price": 15 }
+    ]
   }
 }

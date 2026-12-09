@@ -118,7 +118,7 @@
                     v-if="filtersList == 'Bitcoin'"
                     class="text-right text-xl font-medium text-gray-900"
                   >
-                    {{ (totalPrice * btcprices).toFixed(8) }}
+                    {{ ((totalPrice + orderShipping) * btcprices).toFixed(8) }}
                     <BitcoinIcon
                       class="h-6 w-6 inline -mt-2"
                       aria-hidden="true"
@@ -129,7 +129,7 @@
                     v-if="filtersList == 'Sats'"
                     class="text-right text-xl font-medium text-gray-900"
                   >
-                    {{ (totalPrice * btcprices * 100000000).toFixed(0) }}
+                    {{ ((totalPrice + orderShipping) * btcprices * 100000000).toFixed(0) }}
                     <SatoshiV2Icon
                       class="h-6 w-6 inline -mt-2"
                       aria-hidden="true"
@@ -140,10 +140,16 @@
                     v-if="filtersList == 'Fiat'"
                     class="text-right text-xl font-medium text-gray-900"
                   >
-                    {{ totalPrice }} {{ ticker.fiat.symbol }}
+                    {{ (totalPrice + orderShipping) }} {{ ticker.fiat.symbol }}
                   </dd>
                 </div>
               </dl>
+            <p
+                v-if="orderShipping"
+                class="pb-4 text-right text-sm text-gray-600"
+              >
+                ⛴️ {{ orderShipping.toFixed(2) }} {{ ticker.fiat.symbol }}
+              </p>
             </div>
           </div>
 
@@ -268,7 +274,7 @@
                   >
                   <div class="mt-1">
                     <input
-                      type="text"
+                      type="email"
                       v-model="email"
                       id="email"
                       name="email"
@@ -374,14 +380,7 @@
                     >{{ t("Country") }}</label
                   >
                   <div class="mt-1">
-                    <input
-                      type="text"
-                      v-model="country"
-                      id="country"
-                      name="country"
-                      autocomplete="country"
-                      class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:text-black"
-                    />
+                    <UiCountrySelect v-model="country" :subtotal="getCartTotal()" />
                   </div>
                 </div>
               </div>
@@ -558,7 +557,7 @@
                             >{{ address }} {{ apartment }}</span
                           >
                           <span class="block"
-                            >{{ postalcode }} {{ city }}, {{ country }}
+                            >{{ postalcode }} {{ city }}, {{ countryName(country) }}
                             {{ region }}</span
                           >
                         </address>
@@ -631,7 +630,7 @@
                         Total Aproximate in Fiat
                       </dt>
                       <dd class="text-gray-900 dark:text-white">
-                        {{ totalPrice.toFixed(2) }} {{ ticker.fiat.symbol }}
+                        {{ (totalPrice + orderShipping).toFixed(2) }} {{ ticker.fiat.symbol }}
                       </dd>
                     </div>
                   </dl>
@@ -732,6 +731,11 @@
 
 <script setup>
 import {
+  countryName,
+  shippingCost,
+  shippingEnabled,
+} from "~/utils/shipping";
+import {
   BitcoinIcon,
   SatoshiV2Icon,
   NoDollarsIcon,
@@ -787,10 +791,18 @@ const fiatToUsdRate = rates.fiatToUsd;
 
 const store = useProjectStore();
 const getCartTotal = () => Number(store.getTotalPrice?.() ?? 0) || 0;
-const calculateTotalPriceBtc = () => (getCartTotal() * btcprices).toFixed(8);
+const getCartShippingTotal = () =>
+  shippingEnabled(data)
+    ? (shippingCost(data, country.value, getCartTotal()) ?? 0)
+    : 0;
+const calculateTotalPriceBtc = () =>
+  ((getCartTotal() + getCartShippingTotal()) * btcprices).toFixed(8);
 
 const totalPrice = ref(getCartTotal());
 const orderDispatchState = ref("");
+const orderShipping = computed(() =>
+  getCartShippingTotal(),
+);
 const orderDispatchMessage = ref("");
 
 // const totalPriceSats = (totalPrice * btcprices * 100000000).toFixed(0);
@@ -838,14 +850,14 @@ async function paymentstart() {
       city: city.value,
       postalcode: postalcode.value,
       region: region.value,
-      country: country.value,
+      country: countryName(country.value),
       localidentity: "",
     },
     items: store.cartItems,
     totals: {
       subtotalFiat: Number(totalPrice.value || 0),
-      shippingFiat: 0,
-      totalFiat: Number(totalPrice.value || 0),
+      shippingFiat: getCartShippingTotal(),
+      totalFiat: Number(totalPrice.value || 0) + getCartShippingTotal(),
       totalBtc: Number(totalPriceBtc.value || 0),
       fiatCurrency: ticker.fiat.denomination,
       fiatSymbol: ticker.fiat.symbol,

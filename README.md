@@ -63,3 +63,14 @@ npm run build
 - Shop listings: kind 30402 by the `nostradmin` key in `config/setup.json`. Listings with `visibility: hidden` are not shown. `status: sold` or stock 0 counts as sold out, and the `hideOutOfStock` setting hides those items.
 - Relays: the owner's NIP-65 list (kind 10002), falling back to `relays` in `config/setup.json`.
 - Direct-message relays: the owner's NIP-17 list (kind 10050), falling back to `nostrInboxRelays`.
+
+## Shipping prices
+
+Set `shipping.enabled` to `true` in `config/setup.json` and edit `zones`. Prices are per order, in the shop currency. When it is off, shipping is not charged.
+
+- `countries`: two-letter country codes. `"*"` means everywhere not listed in another zone. Without a `"*"` zone, only listed countries can be chosen.
+- `price`: a flat price per order.
+- `brackets`: use instead of `price` to charge by order value. Each has an `upTo` order value and a `price`; leave `upTo` off the last one.
+- `freeOver`: optional. Orders of this value or more ship free.
+
+Local pickup is always free.
