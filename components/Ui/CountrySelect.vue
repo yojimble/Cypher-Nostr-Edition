@@ -5,7 +5,7 @@
     v-model="model"
     name="country"
     autocomplete="country"
-    class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:text-black"
+    :class="inputClass"
   >
     <option value="" disabled></option>
     <option v-for="option in options" :key="option.code" :value="option.code">
@@ -19,7 +19,7 @@
     type="text"
     name="country"
     autocomplete="country"
-    class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:text-black"
+    :class="inputClass"
   />
   <p
     v-if="enabled && cost !== null"
@@ -41,6 +41,12 @@ const model = defineModel({ type: String, default: "" });
 const props = defineProps({
   subtotal: { type: Number, default: 0 },
   id: { type: String, default: "country" },
+  // lets a shop give the box the same styling as its other inputs
+  inputClass: {
+    type: String,
+    default:
+      "block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:text-black",
+  },
 });
 
 const { locale } = useI18n();
