@@ -575,13 +575,17 @@
             </div>
 
             <div class="mt-10">
-              <button
+              <ShopLightningPay
                 v-if="!data.btcpay?.enabled"
-                @click="paymentstart()"
+                :order-id="randomid"
+                :customer="{
+                  name: `${firstname} ${lastname}`.trim(),
+                  email, address, apartment, city, postalcode, region, country,
+                }"
+                :label="t('ContinuePay')"
                 class="w-full rounded-md border border-transparent bg-indigo-600 px-4 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-50"
-              >
-                {{ t("ContinuePay") }}
-              </button>
+                @fallback="paymentstart()"
+              />
               <ShopBtcpayButton
                 :order-id="randomid"
                 :customer="{
