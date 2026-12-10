@@ -16,7 +16,7 @@ const fromBase64Url = (data) =>
     ),
   );
 
-const FIELDS = ["name", "email", "address", "apartment", "city", "postalcode", "region", "country", "localidentity"];
+const FIELDS = ["name", "email", "address", "apartment", "city", "postalcode", "region", "country", "localidentity", "npub", "phone"];
 
 export const paidUrl = (siteUrl, order) => {
   if (!siteUrl) return "";

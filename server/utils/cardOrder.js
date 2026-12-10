@@ -85,7 +85,7 @@ export const priceOrder = (request, listings, config) => {
 
   const sent = request.customer || {};
   const customer = Object.fromEntries(
-    ["name", "email", "address", "apartment", "city", "postalcode", "region", "country", "localidentity"].map(
+    ["name", "email", "address", "apartment", "city", "postalcode", "region", "country", "localidentity", "npub", "phone"].map(
       (field) => [field, text(sent[field])],
     ),
   );
@@ -93,7 +93,10 @@ export const priceOrder = (request, listings, config) => {
     mode === "local"
       ? ["localidentity"]
       : ["name", "email", "address", "city", "postalcode", "country"];
-  if (required.some((field) => !customer[field])) {
+  // someone collecting needs at least one way to be reached
+  const unreachable =
+    mode === "local" && !(customer.email || customer.npub || customer.phone);
+  if (unreachable || required.some((field) => !customer[field])) {
     throw new OrderError("Some delivery details are missing.");
   }
 

@@ -280,6 +280,62 @@
                       />
                     </div>
                   </div>
+
+                  <p class="text-sm text-gray-700 dark:text-white sm:col-span-4">
+                    Give us at least one way to reach you: email, npub or phone.
+                  </p>
+
+                  <div class="sm:col-span-2">
+                    <label
+                      for="local-email"
+                      class="block text-sm font-medium text-gray-700 dark:text-white"
+                      >{{ t("Email") }}</label
+                    >
+                    <div class="mt-1">
+                      <input
+                        v-model="email"
+                        type="email"
+                        id="local-email"
+                        name="email"
+                        autocomplete="email"
+                        class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:text-black"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="sm:col-span-2">
+                    <label
+                      for="local-npub"
+                      class="block text-sm font-medium text-gray-700 dark:text-white"
+                      >Npub</label
+                    >
+                    <div class="mt-1">
+                      <input
+                        v-model.trim="npub"
+                        type="text"
+                        id="local-npub"
+                        autocomplete="off"
+                        class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:text-black"
+                      />
+                    </div>
+                  </div>
+
+                  <div class="sm:col-span-2">
+                    <label
+                      for="local-phone"
+                      class="block text-sm font-medium text-gray-700 dark:text-white"
+                      >Phone number</label
+                    >
+                    <div class="mt-1">
+                      <input
+                        v-model.trim="phone"
+                        type="tel"
+                        id="local-phone"
+                        autocomplete="tel"
+                        class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:text-black"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -814,7 +870,7 @@
                 :order-id="randomid"
                 :customer="{
                   name: `${firstname} ${lastname}`.trim(),
-                  email, address, apartment, city, postalcode, region, country, localidentity,
+                  email, address, apartment, city, postalcode, region, country, localidentity, npub, phone,
                 }"
               />
               <ShopCardButton
@@ -822,7 +878,7 @@
                 :order-id="randomid"
                 :customer="{
                   name: `${firstname} ${lastname}`.trim(),
-                  email, address, apartment, city, postalcode, region, country, localidentity,
+                  email, address, apartment, city, postalcode, region, country, localidentity, npub, phone,
                 }"
               />
 
@@ -930,6 +986,8 @@ const { cartItems } = storeToRefs(cartStore);
 // console.log(cartItems);
 
 const localidentity = ref("");
+const npub = ref("");
+const phone = ref("");
 
 // SHIPPING SECTION
 
@@ -989,7 +1047,10 @@ function hasEmptyItem(array) {
 
 function orderView() {
   if (isLocalVisible.value == true || data.checkout == "local") {
-    if (localidentity.value !== "") {
+    if (
+      localidentity.value !== "" &&
+      (email.value || npub.value || phone.value)
+    ) {
       launchStep.value = "view";
       if (isShippingVisible.value == true) {
         totalPriceBtc.value = calculateTotalPriceBtc(true);
@@ -1119,6 +1180,8 @@ async function paymentstart() {
       region: region.value,
       country: countryName(country.value),
       localidentity: localidentity.value,
+      npub: npub.value,
+      phone: phone.value,
     },
     items: store.cartItems,
     totals: {

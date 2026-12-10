@@ -61,6 +61,8 @@ export const buildOrderMessage = ({
     `Region: ${customer.region || ""}`,
     `Country: ${customer.country || ""}`,
     `Local identity: ${customer.localidentity || ""}`,
+    ...(customer.npub ? [`Npub: ${customer.npub}`] : []),
+    ...(customer.phone ? [`Phone: ${customer.phone}`] : []),
     "",
     "Items",
     itemLines,

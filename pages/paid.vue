@@ -12,6 +12,7 @@
           <p class="font-medium">{{ order.customer.name || order.customer.localidentity }}</p>
           <p class="text-sm">{{ addressLine }}</p>
           <p class="text-sm">{{ order.customer.email }}</p>
+          <p class="text-sm break-all">{{ order.customer.phone }} {{ order.customer.npub }}</p>
           <ul class="mt-3 text-sm">
             <li v-for="(item, i) in order.items" :key="i">
               {{ item.amount }} × {{ item.title }} {{ item.variation }}
