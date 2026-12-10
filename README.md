@@ -75,29 +75,70 @@ Set `shipping.enabled` to `true` in `config/setup.json` and edit `zones`. Prices
 
 Local pickup is always free.
 
-## Card payments (Stripe)
+## Setting up payments and Royal Mail
 
-Off by default. Card payments need a host that runs server code (Netlify, Vercel, Cloudflare or a Node server, on Node 22 or later), not purely static hosting.
+All of this is off by default. It needs a host that runs server code on Node 22 or later (Netlify, Vercel, Cloudflare or a Node server), not purely static hosting. The steps below use Netlify.
 
-1. Set `stripe.enabled` to `true` in `config/setup.json`.
-2. Set `STRIPE_SECRET_KEY` as an environment variable (locally, in `.env`). Start with a test key, `sk_test_...`.
-3. In Stripe, add a webhook endpoint `https://your-site/api/stripe/webhook` for `checkout.session.completed` and `checkout.session.async_payment_succeeded`, and set its signing secret as `STRIPE_WEBHOOK_SECRET`. Without this you are paid but get no order message.
+### The order to do it in
 
-Prices are read from your listings on the server, and must be in the shop's `fiat.denomination`.
+1. Create the keys (below).
+2. Add them in Netlify under **Project configuration → Environment variables**. Names must match exactly, including capitals. Never put keys in the code or commit them.
+3. Switch on what you want in `config/setup.json`, then commit and push:
 
-## Bitcoin payments (BTCPay Server)
+   ```json
+   "stripe": { "enabled": true },
+   "royalmail": { "enabled": true },
+   "btcpay": { "enabled": true }
+   ```
 
-Off by default. With it on, the cart's Bitcoin button goes to your BTCPay Server checkout, and the order is sent only once BTCPay says the invoice is settled. Without it, the built-in cart sends the order before payment arrives.
+4. Wait for the deploy to show **Published**, then make one small real purchase with each payment type.
 
-1. Set `btcpay.enabled` to `true` in `config/setup.json`.
-2. Set `BTCPAY_URL`, `BTCPAY_STORE_ID` and `BTCPAY_API_KEY`. The key needs only these permissions on that store: create invoices, view invoices, modify invoices.
-3. In the store's webhook settings, add `https://your-site/api/btcpay/webhook` for the "invoice settled" event, and set its secret as `BTCPAY_WEBHOOK_SECRET`.
+Changing a variable only takes effect after a new deploy. If you have just changed the Node version, choose **Deploy without cache**, or the build can fail on `better-sqlite3`.
 
-Prices are read from your listings on the server, and must be in the shop's `fiat.denomination`. Check the store's exchange rate source, and how many confirmations an on-chain payment needs.
+| Name | What it is |
+| --- | --- |
+| `STRIPE_SECRET_KEY` | Stripe key |
+| `STRIPE_WEBHOOK_SECRET` | Stripe webhook signing secret, `whsec_...` |
+| `BTCPAY_URL` | Your BTCPay address, with nothing after it, e.g. `https://pay.example.com` |
+| `BTCPAY_STORE_ID` | The part after `/stores/` in your BTCPay store's address |
+| `BTCPAY_API_KEY` | BTCPay API key |
+| `BTCPAY_WEBHOOK_SECRET` | The secret shown on your BTCPay webhook |
+| `ROYALMAIL_API_KEY` | Click & Drop authorisation key |
+| `ORDER_WEBHOOK_URL` | Optional: Discord webhook for paid orders, instead of the one in `setup.json` |
 
-## Royal Mail Click & Drop
+### Card payments (Stripe)
 
-Off by default. Paid card and BTCPay orders for posting can be added to Click & Drop: set `royalmail.enabled` to `true` in `config/setup.json` and `ROYALMAIL_API_KEY` as an environment variable. You still pay for and print the label in Click & Drop. Orders paid through the built-in Lightning cart are not sent: use BTCPay for those. With a restricted Stripe key, allow writing Checkout Sessions and PaymentIntents.
+1. In Stripe, out of the sandbox, open [API keys](https://dashboard.stripe.com/apikeys) and create a secret key. Choose **Custom permissions** and set **Checkout Sessions** and **PaymentIntents** to **Write**. Without PaymentIntents, paid orders are not delivered. Save it as `STRIPE_SECRET_KEY`.
+2. In [Webhooks](https://dashboard.stripe.com/webhooks), add a destination: **Your account**, payload style **Snapshot**, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`, URL `https://your-site/api/stripe/webhook`. Save its signing secret as `STRIPE_WEBHOOK_SECRET`.
+
+Test keys (`sk_test_...`) are for local testing only: on a live site anyone could order with a test card.
+
+### Bitcoin payments (BTCPay Server)
+
+With this on, the cart's Bitcoin button opens your BTCPay checkout, and the order is sent only once the invoice is settled. With it off, the built-in cart sends the order before payment arrives, so check your wallet before posting anything.
+
+1. In BTCPay, connect a wallet to your store: Bitcoin for on-chain, Lightning for Lightning. Only give it a public key (xpub), never recovery words. Adding a Nostr Wallet Connect Lightning connection needs the server administrator.
+2. Under **Account → Manage Account → API Keys**, generate a key for that store with only **View invoices**, **Create invoice** and **Modify invoices**. Save it as `BTCPAY_API_KEY`.
+3. Under the store's **Settings → Webhooks**, create one with the URL `https://your-site/api/btcpay/webhook` and the single event **An invoice has been settled**. Save its secret as `BTCPAY_WEBHOOK_SECRET`.
+4. Set `BTCPAY_URL` and `BTCPAY_STORE_ID`.
+
+Use BTCPay 2.4.7 or later. Several shops can share one store: invoices are labelled with the shop's name, and each shop only acts on its own. Check the store's exchange rate source, and how many confirmations an on-chain payment needs.
+
+### Royal Mail Click & Drop
+
+Paid card and BTCPay orders for posting are added to Click & Drop. You still pay for and print the label there. Orders paid through the built-in Lightning cart are not added.
+
+1. In Click & Drop, go to **Settings → Integrations**, add **Click & Drop API**, and copy the authorisation key.
+2. Save it as `ROYALMAIL_API_KEY`.
+
+The order message says whether the order was added. If it says **NOT added**, enter it by hand.
+
+Listing prices are read on the server for card and BTCPay payments, and must be in the shop's `fiat.denomination`.
+
+### If something goes wrong
+
+- **"Card payments are not set up yet"** or **"Bitcoin payments are not set up yet"**: a variable is missing or misspelled, or there has been no deploy since it was added.
+- **Paid, but no order message**: look at the webhook's recent deliveries in Stripe or BTCPay for the error.
 
 ## Stock is not updated automatically
 
