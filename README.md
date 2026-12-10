@@ -6,9 +6,15 @@
 Live Build Preview
 </a>
 
+## Deploy to Netlify
+
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/yojimble/Cypher-Nostr-Edition)
+
+The button copies this template into your own GitHub account and puts it online. The new site still shows the example shop: **before taking orders**, edit `config/setup.json` in your copy, above all `nostradmin` (your npub, which is where listings come from and orders go), the shop name and the relays. Payments and Royal Mail are off until you [set them up](#setting-up-payments-and-royal-mail).
+
 ### Step1: Install NodeJS
  
-Make sure to have [NodeJs](https://nodejs.org/) v18 or higher then type the following command into your terminal:
+Make sure to have [NodeJs](https://nodejs.org/) v22 or higher then type the following command into your terminal:
 
 ### Step2: Cloning / Installation
 

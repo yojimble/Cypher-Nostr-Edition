@@ -1,0 +1,4 @@
+# used by the "Deploy to Netlify" button; Node comes from .nvmrc
+[build]
+  command = "npm run build"
+  publish = "dist"
