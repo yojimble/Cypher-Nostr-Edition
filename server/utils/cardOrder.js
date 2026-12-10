@@ -141,6 +141,14 @@ export const sessionParams = (order, config, returnUrl) => {
   const currency = order.currency.toLowerCase();
   const params = new URLSearchParams({
     mode: "payment",
+    ui_mode: "hosted_page",
+    billing_address_collection: "auto",
+    "phone_number_collection[enabled]": "false",
+    "automatic_tax[enabled]": "false",
+    allow_promotion_codes: "false",
+    submit_type: "auto",
+    integration_identifier: "hosted_web_0002",
+    origin_context: "web",
     // Stripe fills in the session id
     success_url: `${returnUrl}?card=success&session={CHECKOUT_SESSION_ID}`,
     cancel_url: `${returnUrl}?card=cancelled`,
