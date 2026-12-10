@@ -132,7 +132,7 @@ Use BTCPay 2.4.7 or later. Several shops can share one store: invoices are label
 
 ### Royal Mail Click & Drop
 
-Paid card and BTCPay orders for posting are added to Click & Drop. You still pay for and print the label there. Orders paid through the built-in Lightning cart are not added.
+Paid card and BTCPay orders for posting are added to Click & Drop. You still pay for and print the label there. That includes Lightning payments made through BTCPay. With BTCPay off, the built-in Lightning cart can't confirm payment, so those orders are not added.
 
 1. In Click & Drop, go to **Settings → Integrations**, add **Click & Drop API**, and copy the authorisation key.
 2. Save it as `ROYALMAIL_API_KEY`.
