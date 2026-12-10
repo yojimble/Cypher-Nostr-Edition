@@ -19,7 +19,8 @@ export const btcpayApi = async (path, { method, body } = {}) => {
         "Content-Type": "application/json",
       },
       body: body && JSON.stringify(body),
-      signal: AbortSignal.timeout(8000),
+      // a store whose Lightning wallet is remote can be slow to make an invoice
+      signal: AbortSignal.timeout(25000),
     },
   );
   const json = await response.json().catch(() => ({}));
