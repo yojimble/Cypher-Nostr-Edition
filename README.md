@@ -173,7 +173,7 @@ Subject: Your order {Invoice.OrderId}
 
 Thank you for your order. We have received your payment.
 
-Order: {Invoice.Metadata.itemDesc}
+Order: {Invoice.OrderId}
 Amount: {Invoice.Price} {Invoice.Currency}
 
 Send to: {Invoice.Metadata.buyerEmail}
