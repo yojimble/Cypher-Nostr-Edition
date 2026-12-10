@@ -85,9 +85,19 @@ Off by default. Card payments need a host that runs server code (Netlify, Vercel
 
 Prices are read from your listings on the server, and must be in the shop's `fiat.denomination`.
 
+## Bitcoin payments (BTCPay Server)
+
+Off by default. With it on, the cart's Bitcoin button goes to your BTCPay Server checkout, and the order is sent only once BTCPay says the invoice is settled. Without it, the built-in cart sends the order before payment arrives.
+
+1. Set `btcpay.enabled` to `true` in `config/setup.json`.
+2. Set `BTCPAY_URL`, `BTCPAY_STORE_ID` and `BTCPAY_API_KEY`. The key needs only these permissions on that store: create invoices, view invoices, modify invoices.
+3. In the store's webhook settings, add `https://your-site/api/btcpay/webhook` for the "invoice settled" event, and set its secret as `BTCPAY_WEBHOOK_SECRET`.
+
+Prices are read from your listings on the server, and must be in the shop's `fiat.denomination`. Check the store's exchange rate source, and how many confirmations an on-chain payment needs.
+
 ## Royal Mail Click & Drop
 
-Off by default. Paid card orders for posting can be added to Click & Drop: set `royalmail.enabled` to `true` in `config/setup.json` and `ROYALMAIL_API_KEY` as an environment variable. You still pay for and print the label in Click & Drop. Lightning and Bitcoin orders are not sent. With a restricted Stripe key, allow writing Checkout Sessions and PaymentIntents.
+Off by default. Paid card and BTCPay orders for posting can be added to Click & Drop: set `royalmail.enabled` to `true` in `config/setup.json` and `ROYALMAIL_API_KEY` as an environment variable. You still pay for and print the label in Click & Drop. Orders paid through the built-in Lightning cart are not sent: use BTCPay for those. With a restricted Stripe key, allow writing Checkout Sessions and PaymentIntents.
 
 ## Stock is not updated automatically
 

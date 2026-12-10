@@ -752,11 +752,20 @@
 
             <div class="mt-10">
               <button
+                v-if="!data.btcpay?.enabled"
                 @click="paymentstart()"
                 class="w-full rounded-md border border-transparent bg-indigo-600 px-4 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-50"
               >
                 {{ t("ContinuePay") }}
               </button>
+              <ShopBtcpayButton
+                :mode="isShippingVisible ? 'shipping' : 'local'"
+                :order-id="randomid"
+                :customer="{
+                  name: `${firstname} ${lastname}`.trim(),
+                  email, address, apartment, city, postalcode, region, country, localidentity,
+                }"
+              />
               <ShopCardButton
                 :mode="isShippingVisible ? 'shipping' : 'local'"
                 :order-id="randomid"
