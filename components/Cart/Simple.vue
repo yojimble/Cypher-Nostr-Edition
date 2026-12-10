@@ -563,59 +563,13 @@
                     </div>
                   </dl>
 
-                  <h3 class="dark:text-white">Order information</h3>
-
-                  <dl
-                    class="space-y-6 border-t border-gray-200 dark:text-white pt-10 text-sm"
-                  >
-                    <div class="flex justify-between">
-                      <dt class="font-medium text-gray-900 dark:text-white">
-                        Timestamp
-                      </dt>
-                      <dd class="text-gray-700 dark:text-white">
-                        {{ Date.now() }}
-                      </dd>
-                    </div>
-
-                    <div class="flex justify-between">
-                      <dt class="font-medium text-gray-900 dark:text-white">
-                        Order ID
-                      </dt>
-                      <dd class="text-gray-700 dark:text-white">
-                        #{{ randomid }}
-                      </dd>
-                    </div>
-
-                    <div class="flex justify-between">
-                      <dt class="font-medium text-gray-900 dark:text-white">
-                        Current BTC Price
-                      </dt>
-                      <dd class="text-gray-700 dark:text-white">
-                        {{ fiatToUsdRate.toFixed(2) }}
-                        {{ ticker.fiat.symbol }}
-                      </dd>
-                    </div>
-                    <div class="flex justify-between">
-                      <dt class="font-medium text-gray-900 dark:text-white">
-                        Total Bitcoin Price
-                      </dt>
-                      <dd class="text-gray-700 dark:text-white">
-                        {{ (totalPrice * btcprices).toFixed(8) }}
-                        <BitcoinIcon
-                          class="h-6 w-6 inline -mt-1"
-                          aria-hidden="true"
-                        />
-                      </dd>
-                    </div>
-                    <div class="flex justify-between">
-                      <dt class="font-medium text-gray-900 dark:text-white">
-                        Total Aproximate in Fiat
-                      </dt>
-                      <dd class="text-gray-900 dark:text-white">
-                        {{ (totalPrice + orderShipping).toFixed(2) }} {{ ticker.fiat.symbol }}
-                      </dd>
-                    </div>
-                  </dl>
+                  <ShopOrderSummary
+                    :order-id="randomid"
+                    :items="Number(totalPrice) || 0"
+                    :shipping="Number(orderShipping) || 0"
+                    :btc-per-fiat="btcprices"
+                    :symbol="ticker.fiat.symbol"
+                  />
                 </div>
               </section>
             </div>
