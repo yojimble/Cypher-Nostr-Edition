@@ -38,9 +38,8 @@ export default defineEventHandler(async (event) => {
         amount: (order.subtotal + order.shipping).toFixed(2),
         currency: order.currency,
         metadata: {
-          // shown in BTCPay, so shops sharing a store can be told apart
-          orderId: `${setup.name} ${order.orderId}`,
-          itemDesc: `${setup.name} order ${order.orderId}`,
+          orderId: order.orderId,
+          itemDesc: `Order ${order.orderId}`,
           shop: setup.nostradmin,
           // lets BTCPay's own email rules write to the customer
           buyerEmail: order.customer.email || undefined,

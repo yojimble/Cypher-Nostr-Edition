@@ -35,7 +35,7 @@ export default defineEventHandler(async (event) => {
 
   await sendPaidOrder(event, {
     order: metadata.order,
-    heading: `PAID BY BITCOIN: ${setup.name} (BTCPay ${invoiceId})`,
+    heading: `PAID BY BITCOIN (BTCPay ${invoiceId})`,
     flags: metadata,
     mark: (flag) => {
       metadata[flag] = true;

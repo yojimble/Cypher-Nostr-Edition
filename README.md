@@ -128,7 +128,7 @@ With this on, the cart's Bitcoin button opens your BTCPay checkout, and the orde
 3. Under the store's **Settings → Webhooks**, create one with the URL `https://your-site/api/btcpay/webhook` and the single event **An invoice has been settled**. Save its secret as `BTCPAY_WEBHOOK_SECRET`.
 4. Set `BTCPAY_URL` and `BTCPAY_STORE_ID`.
 
-Use BTCPay 2.4.7 or later. Several shops can share one store: invoices are labelled with the shop's name, and each shop only acts on its own. Check the store's exchange rate source, and how many confirmations an on-chain payment needs.
+Use BTCPay 2.4.7 or later. Several shops can share one store: and each shop only acts on its own invoices. Check the store's exchange rate source, and how many confirmations an on-chain payment needs.
 
 ### Royal Mail Click & Drop
 
@@ -150,7 +150,7 @@ Every order already reaches you as a Nostr message. Email is optional, and there
 3. These lines can go in the message to yourself:
 
    ```
-   Shop and order: {Invoice.Metadata.itemDesc}
+   {Invoice.Metadata.itemDesc}
    Customer email: {Invoice.Metadata.buyerEmail}
    Amount: {Invoice.Price} {Invoice.Currency}
    Invoice: {Invoice.Id}
