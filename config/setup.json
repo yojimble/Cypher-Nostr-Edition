@@ -78,7 +78,8 @@
     "enabled": false
   },
   "royalmail": {
-    "enabled": false
+    "enabled": false,
+    "link": false
   },
   "btcpay": {
     "enabled": false

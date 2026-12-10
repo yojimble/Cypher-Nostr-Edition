@@ -132,12 +132,16 @@ Use BTCPay 2.4.7 or later. Several shops can share one store: invoices are label
 
 ### Royal Mail Click & Drop
 
-Paid card and BTCPay orders for posting are added to Click & Drop. You still pay for and print the label there. That includes Lightning payments made through BTCPay. With BTCPay off, the built-in Lightning cart can't confirm payment, so those orders are not added.
+Paid card and BTCPay orders for posting are added to Click & Drop. You still pay for and print the label there. That includes Lightning payments made through BTCPay. With BTCPay off, the built-in Lightning cart can't confirm payment, so those orders are not added by themselves (see the link below).
 
 1. In Click & Drop, go to **Settings → Integrations**, add **Click & Drop API**, and copy the authorisation key.
 2. Save it as `ROYALMAIL_API_KEY`.
 
 The order message says whether the order was added. If it says **NOT added**, enter it by hand.
+
+#### Without BTCPay: a "Send to Royal Mail" link
+
+Optional and off by default, for shops using the built-in Lightning cart. Set `royalmail.link` to `true` (and `ROYALMAIL_API_KEY` as above). Order messages for posting then end with a link. **Check you have been paid first**, then open it, check the address and sign with the shop's Nostr key, using a browser extension (NIP-07) or a bunker link (NIP-46). Signing proves it is you, as the site has no login. A bunker must allow kind 27235 for this. A very long order's message goes without the link. Signing and sending have been tried in a browser with a stand-in for Royal Mail, not yet with the real service.
 
 Listing prices are read on the server for card and BTCPay payments, and must be in the shop's `fiat.denomination`.
 

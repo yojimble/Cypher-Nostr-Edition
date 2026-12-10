@@ -1,6 +1,8 @@
 import { bech32 } from "bech32";
 import { resolveInboxRelays } from "./nostrRelays";
 import { stockUrl } from "./stock";
+import { royalMailUrl } from "./royalMailLink";
+import setup from "../config/setup.json";
 import { wrapEvent } from "nostr-tools/nip17";
 import { SimplePool } from "nostr-tools/pool";
 import { generateSecretKey } from "nostr-tools/pure";
@@ -34,6 +36,8 @@ export const buildOrderMessage = ({
   totals,
   timestamp,
   siteUrl = globalThis.location?.origin,
+  // card orders are sent by the server, so their message needs no link
+  royalMailLink = true,
 }) => {
   const safeItems = Array.isArray(items) ? items : [];
   const itemLines = safeItems.length
@@ -42,7 +46,7 @@ export const buildOrderMessage = ({
 
   const link = stockUrl(siteUrl, orderId, safeItems);
 
-  return [
+  const message = [
     `Order ID: ${orderId || "unknown"}`,
     `Checkout mode: ${checkoutMode || "unknown"}`,
     `Timestamp: ${new Date(timestamp || Date.now()).toISOString()}`,
@@ -68,6 +72,21 @@ export const buildOrderMessage = ({
     `Total BTC: ${Number(totals.totalBtc || 0).toFixed(8)} BTC`,
     ...(link ? ["", `Update stock once paid: ${link}`] : []),
   ].join("\n");
+
+  const postLink =
+    royalMailLink && setup.royalmail?.link && checkoutMode !== "local"
+      ? royalMailUrl(siteUrl, {
+          orderId,
+          customer,
+          items: safeItems,
+          subtotal: totals.subtotalFiat,
+          shipping: totals.shippingFiat,
+          currency: setup.fiat.denomination,
+        })
+      : "";
+  const withLink = `${message}\nSend to Royal Mail once paid: ${postLink}`;
+  // Discord refuses messages over 2000 characters, so a very long order goes without
+  return postLink && withLink.length <= 1950 ? withLink : message;
 };
 
 const sendNostrOrderDm = async (payload, config) => {

@@ -52,7 +52,7 @@
             type="button"
             :disabled="busy || (!savedBunker && !bunkerLink)"
             class="mt-3 w-full rounded-md border-2 border-gray-900 px-4 py-3 font-medium disabled:opacity-60 dark:border-white"
-            @click="update(bunkerSigner)"
+            @click="update(() => bunkerSigner(bunkerLink, pool))"
           >
             Update with bunker
           </button>
@@ -74,10 +74,15 @@
 
 <script setup>
 import { decode } from "nostr-tools/nip19";
-import { BunkerSigner, parseBunkerInput } from "nostr-tools/nip46";
 import { SimplePool } from "nostr-tools/pool";
-import { generateSecretKey } from "nostr-tools/pure";
 import setup from "~/config/setup";
+import {
+  bunkerSigner,
+  extensionSigner,
+  forgetSavedBunker,
+  hasBunker,
+  withTimeout,
+} from "~/utils/ownerSigner";
 import { resolveRelays } from "~/utils/nostrRelays";
 import { parseStockItems, stockOf, withStock } from "~/utils/stock";
 
@@ -85,7 +90,6 @@ const route = useRoute();
 const owner = decode(setup.nostradmin).data;
 const wanted = parseStockItems(route.query.item);
 const doneKey = `stock-done:${route.query.order || ""}`;
-const BUNKER_KEY = "stock-bunker";
 
 const loading = ref(true);
 const busy = ref(false);
@@ -141,57 +145,17 @@ const describe = (row) => {
   return `Stock ${row.stock} → ${row.next}`;
 };
 
-const extensionSigner = async () => ({
-  getPublicKey: () => window.nostr.getPublicKey(),
-  signEvent: (event) => window.nostr.signEvent(event),
-});
-
-// NIP-46. The app key is kept so the signer recognises this device next time.
-const bunkerSigner = async () => {
-  const saved = JSON.parse(localStorage.getItem(BUNKER_KEY) || "null");
-  const pointer = saved?.pointer || (await parseBunkerInput(bunkerLink.value));
-  if (!pointer) throw new Error("That isn't a bunker link.");
-  const appKey = saved ? new Uint8Array(saved.appKey) : generateSecretKey();
-  const signer = BunkerSigner.fromBunker(appKey, pointer, {
-    pool,
-    // some signers want the owner to approve this device in a web page
-    onauth: (url) => window.open(url, "_blank", "noopener"),
-  });
-  if (!saved) {
-    await signer.connect();
-    localStorage.setItem(
-      BUNKER_KEY,
-      JSON.stringify({
-        appKey: [...appKey],
-        pointer: { ...pointer, secret: null },
-      }),
-    );
-    savedBunker.value = true;
-  }
-  return signer;
-};
-
 const forgetBunker = () => {
-  localStorage.removeItem(BUNKER_KEY);
+  forgetSavedBunker();
   savedBunker.value = false;
 };
-
-const withTimeout = (promise) =>
-  Promise.race([
-    promise,
-    new Promise((_, reject) =>
-      setTimeout(
-        () => reject(new Error("Your signer didn't answer. Is it online?")),
-        60000,
-      ),
-    ),
-  ]);
 
 const update = async (makeSigner) => {
   busy.value = true;
   message.value = "Waiting for your signer…";
   try {
     const signer = await withTimeout(makeSigner());
+    savedBunker.value = hasBunker();
     if ((await withTimeout(signer.getPublicKey())) !== owner) {
       throw new Error("That signer isn't this shop's key.");
     }
@@ -221,7 +185,7 @@ const update = async (makeSigner) => {
 
 onMounted(async () => {
   hasExtension.value = Boolean(window.nostr);
-  savedBunker.value = Boolean(localStorage.getItem(BUNKER_KEY));
+  savedBunker.value = hasBunker();
   doneBefore.value = Boolean(localStorage.getItem(doneKey));
   pool = new SimplePool();
   relays = await resolveRelays();

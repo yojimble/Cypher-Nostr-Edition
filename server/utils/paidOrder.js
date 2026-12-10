@@ -11,6 +11,7 @@ import { sendToRoyalMail } from "./royalMail.js";
 // payment services repeat their calls and there is no database here
 export const sendPaidOrder = async (event, { order, heading, flags, mark }) => {
   const message = buildOrderMessage({
+    royalMailLink: false,
     orderId: order.orderId,
     checkoutMode: order.mode,
     customer: order.customer,
