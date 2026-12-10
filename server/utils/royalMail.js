@@ -1,0 +1,68 @@
+// Adds a paid order to Royal Mail Click & Drop, so the address isn't typed again.
+import { countryName, countryOptions } from "../../utils/shipping.js";
+
+const URL_ORDERS = "https://api.parcel.royalmail.com/api/v1/orders";
+const EVERYWHERE = { shipping: { zones: [{ countries: ["*"] }] } };
+
+// the checkout hands us a country name or code; Royal Mail wants the code
+const countryCode = (value) => {
+  const given = String(value || "").trim();
+  if (/^(uk|great britain|england|scotland|wales|northern ireland)$/i.test(given)) {
+    return "GB";
+  }
+  return countryOptions(EVERYWHERE).find(
+    ({ code }) =>
+      code === given.toUpperCase() ||
+      countryName(code).toLowerCase() === given.toLowerCase(),
+  )?.code;
+};
+
+export const royalMailOrder = (order, now = new Date()) => {
+  const { customer } = order;
+  const code = countryCode(customer.country);
+  if (!code) throw new Error(`unknown country "${customer.country}"`);
+  const items = order.items
+    .map((i) => `${i.amount} x ${i.title}${i.variation ? ` (${i.variation})` : ""}`)
+    .join(", ");
+  return {
+    orderReference: String(order.orderId).slice(0, 40),
+    orderDate: now.toISOString(),
+    recipient: {
+      address: {
+        fullName: customer.name.slice(0, 210),
+        addressLine1: customer.address.slice(0, 100),
+        addressLine2: customer.apartment.slice(0, 100),
+        city: customer.city.slice(0, 100),
+        county: customer.region.slice(0, 100),
+        postcode: customer.postalcode.slice(0, 20),
+        countryCode: code,
+      },
+      emailAddress: customer.email.includes("@") ? customer.email : undefined,
+    },
+    specialInstructions: items.slice(0, 500),
+    subtotal: Number(order.subtotal.toFixed(2)),
+    shippingCostCharged: Number(order.shipping.toFixed(2)),
+    total: Number((order.subtotal + order.shipping).toFixed(2)),
+    currencyCode: order.currency,
+  };
+};
+
+export const sendToRoyalMail = async (order, key) => {
+  const response = await fetch(URL_ORDERS, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ items: [royalMailOrder(order)] }),
+    signal: AbortSignal.timeout(8000),
+  });
+  const json = await response.json().catch(() => ({}));
+  if (!response.ok || !json.successCount) {
+    const reason =
+      json.failedOrders?.[0]?.errors?.[0]?.errorMessage ||
+      json.message ||
+      response.status;
+    throw new Error(`Royal Mail: ${reason}`);
+  }
+};

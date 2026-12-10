@@ -85,6 +85,10 @@ Off by default. Card payments need a host that runs server code (Netlify, Vercel
 
 Prices are read from your listings on the server, and must be in the shop's `fiat.denomination`.
 
+## Royal Mail Click & Drop
+
+Off by default. Paid card orders for posting can be added to Click & Drop: set `royalmail.enabled` to `true` in `config/setup.json` and `ROYALMAIL_API_KEY` as an environment variable. You still pay for and print the label in Click & Drop. Lightning and Bitcoin orders are not sent. With a restricted Stripe key, allow writing Checkout Sessions and PaymentIntents.
+
 ## Stock is not updated automatically
 
 The site never changes your stock by itself. This applies to Lightning, Bitcoin and card sales alike. **After each sale, the merchant must update the stock**, or the item still shows as available and can be bought again.
