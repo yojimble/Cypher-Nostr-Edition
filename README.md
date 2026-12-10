@@ -10,7 +10,7 @@ Live Build Preview
 
 [![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/yojimble/Cypher-Nostr-Edition)
 
-The button copies this template into your own GitHub account and puts it online. The new site still shows the example shop: **before taking orders**, edit `config/setup.json` in your copy, above all `nostradmin` (your npub, which is where listings come from and orders go), the shop name and the relays. Payments and Royal Mail are off until you [set them up](#setting-up-payments-and-royal-mail).
+The button copies this template into your own GitHub account and puts it online. The new site still shows the example shop: **before taking orders**, edit `config/setup.json` in your copy, above all `nostradmin` (your npub, which is where listings come from and orders go), the shop name and the relays. BTCPay payments, card payments and Royal Mail are off until [switched on](#setting-up-payments-and-royal-mail). The built-in Lightning cart is on, so **change `lightningaddress` too**, or customers will pay the example shop.
 
 ### Step1: Install NodeJS
  
