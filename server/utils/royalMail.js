@@ -48,21 +48,30 @@ export const royalMailOrder = (order, now = new Date()) => {
 };
 
 export const sendToRoyalMail = async (order, key) => {
+  const sent = royalMailOrder(order);
+  // some Click & Drop accounts don't copy the posting address to billing
+  sent.billing = { address: sent.recipient.address };
   const response = await fetch(URL_ORDERS, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${key}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ items: [royalMailOrder(order)] }),
+    body: JSON.stringify({ items: [sent] }),
     signal: AbortSignal.timeout(8000),
   });
   const json = await response.json().catch(() => ({}));
   if (!response.ok || !json.successCount) {
-    const reason =
-      json.failedOrders?.[0]?.errors?.[0]?.errorMessage ||
-      json.message ||
-      response.status;
-    throw new Error(`Royal Mail: ${reason}`);
+    const error = json.failedOrders?.[0]?.errors?.[0];
+    const reason = error?.errorMessage || json.message || response.status;
+    // which boxes it objected to, and which address parts had something in them
+    const fields = (error?.fields || []).map((f) => f.fieldName).join(", ");
+    const filled = Object.entries(sent.recipient.address)
+      .filter(([, value]) => value)
+      .map(([name]) => name)
+      .join(", ");
+    throw new Error(
+      `Royal Mail: ${reason}${fields ? ` [field: ${fields}]` : ""} [sent with: ${filled}]`,
+    );
   }
 };
