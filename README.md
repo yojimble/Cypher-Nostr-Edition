@@ -132,18 +132,28 @@ Use BTCPay 2.4.7 or later. Several shops can share one store: invoices are label
 
 ### Royal Mail Click & Drop
 
-Paid card and BTCPay orders for posting are added to Click & Drop. You still pay for and print the label there. That includes Lightning payments made through BTCPay. With BTCPay off, the built-in Lightning cart can't confirm payment, so those orders are not added by themselves (see the link below).
+Paid card and BTCPay orders for posting are added to Click & Drop. You still pay for and print the label there. That includes Lightning payments made through BTCPay. With BTCPay off, the built-in Lightning cart can't confirm payment, so those orders are not added by themselves (see "Without BTCPay" below).
 
 1. In Click & Drop, go to **Settings → Integrations**, add **Click & Drop API**, and copy the authorisation key.
 2. Save it as `ROYALMAIL_API_KEY`.
 
 The order message says whether the order was added. If it says **NOT added**, enter it by hand.
 
-#### Without BTCPay: a "Send to Royal Mail" link
+### Order emails (Resend)
 
-Optional and off by default, for shops using the built-in Lightning cart. Set `royalmail.link` to `true` (and `ROYALMAIL_API_KEY` as above). Order messages for posting then end with a link. **Check you have been paid first**, then open it, check the address and sign with the shop's Nostr key, using a browser extension (NIP-07) or a bunker link (NIP-46). Signing proves it is you, as the site has no login. A bunker must allow kind 27235 for this. A very long order's message goes without the link. Signing and sending have been tried in a browser with a stand-in for Royal Mail, not yet with the real service.
+Paid card and BTCPay orders can be emailed to you, and a confirmation emailed to the customer. Orders from the built-in Lightning cart are not emailed by themselves (see "Without BTCPay" below).
 
-Listing prices are read on the server for card and BTCPay payments, and must be in the shop's `fiat.denomination`.
+1. Sign up at [resend.com](https://resend.com) with the address that should receive orders, and create an API key. Save it as `RESEND_API_KEY`, and your address as `ORDER_EMAIL_TO`.
+2. Set `email.merchant` to `true` in `config/setup.json`. This works without a domain, as long as `ORDER_EMAIL_TO` is the address you signed up with.
+3. For customer confirmations, first add your domain in Resend and create the DNS records it lists, wherever your domain's DNS is managed. Then set `EMAIL_FROM`, for example `Shop name <orders@yourdomain.com>`, and set `email.customer` to `true`.
+
+Don't also add a BTCPay email rule for buyers, or they get two emails. Customers' replies go to `ORDER_EMAIL_TO`, so they will see that address. Names, addresses and order contents pass through Resend: mention this in your privacy notice. A failed email never holds back an order; look in Resend's logs for the reason.
+
+### Without BTCPay: one link once you're paid
+
+Optional and off by default, for shops using the built-in Lightning cart, which can't tell whether money arrived. Set `paidLink.enabled` to `true`. Order messages then end with a "Once paid, open" link instead of the stock link. **Check you have been paid first**, open it, check the order, and sign with the shop's Nostr key, using a browser extension (NIP-07) or a bunker link (NIP-46). Signing proves it is you, as the site has no login.
+
+It lowers the stock count, and also adds the order to Royal Mail if `royalmail.enabled` is on, and emails the customer if `email.customer` is on. A bunker must allow signing kinds 30402 and 27235. A very long order's message has only the stock link. Not yet tried against the real Royal Mail or email services.
 
 ### If something goes wrong
 

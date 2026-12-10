@@ -84,7 +84,8 @@ import {
   withTimeout,
 } from "~/utils/ownerSigner";
 import { resolveRelays } from "~/utils/nostrRelays";
-import { parseStockItems, stockOf, withStock } from "~/utils/stock";
+import { parseStockItems } from "~/utils/stock";
+import { stockUpdater } from "~/utils/stockUpdate";
 
 const route = useRoute();
 const owner = decode(setup.nostradmin).data;
@@ -102,37 +103,12 @@ const message = ref("");
 const rows = ref([]);
 
 let pool;
-// listings already lowered on this visit, so a retry doesn't lower them twice
-const updated = new Map();
+let stock;
 let relays = [];
-
-// the newest version of one listing across every relay
-const latest = async (d) => {
-  const events = await pool.querySync(
-    relays,
-    { kinds: [30402], authors: [owner], "#d": [d] },
-    { maxWait: 6000 },
-  );
-  return events.sort((a, b) => b.created_at - a.created_at)[0];
-};
 
 const load = async () => {
   loading.value = true;
-  rows.value = await Promise.all(
-    wanted.map(async ({ d, quantity }) => {
-      if (updated.has(d)) return updated.get(d);
-      const listing = await latest(d);
-      const stock = listing ? stockOf(listing) : null;
-      return {
-        d,
-        quantity,
-        listing,
-        stock,
-        next: stock === null ? null : Math.max(0, stock - quantity),
-        title: listing?.tags.find((t) => t[0] === "title")?.[1] || d,
-      };
-    }),
-  );
+  rows.value = await stock.load();
   loading.value = false;
 };
 
@@ -141,7 +117,7 @@ const describe = (row) => {
   if (row.next === null) {
     return "This listing has no stock count. Change it in your listing tool.";
   }
-  if (finished.value || updated.has(row.d)) return `Stock is now ${row.next}.`;
+  if (finished.value || stock.isUpdated(row.d)) return `Stock is now ${row.next}.`;
   return `Stock ${row.stock} → ${row.next}`;
 };
 
@@ -159,21 +135,9 @@ const update = async (makeSigner) => {
     if ((await withTimeout(signer.getPublicKey())) !== owner) {
       throw new Error("That signer isn't this shop's key.");
     }
-    // read again so an edit made since the page opened isn't undone
+    finished.value = await stock.publish(signer);
+    localStorage.setItem(doneKey, "yes");
     await load();
-    const waiting = rows.value.filter((r) => !updated.has(r.d));
-    for (const row of waiting.filter((r) => r.next !== null)) {
-      const signed = await withTimeout(
-        signer.signEvent(withStock(row.listing, row.next)),
-      );
-      const results = await Promise.allSettled(pool.publish(relays, signed));
-      if (!results.some((r) => r.status === "fulfilled")) {
-        throw new Error(`No relay accepted the update for ${row.title}.`);
-      }
-      updated.set(row.d, row);
-      localStorage.setItem(doneKey, "yes");
-    }
-    finished.value = waiting.every((r) => r.next !== null);
     message.value = finished.value
       ? "Done. Your listing is updated."
       : "Some items couldn't be updated. Check the list above.";
@@ -189,6 +153,7 @@ onMounted(async () => {
   doneBefore.value = Boolean(localStorage.getItem(doneKey));
   pool = new SimplePool();
   relays = await resolveRelays();
+  stock = stockUpdater({ pool, relays, owner, wanted });
   await load();
   // extensions can be injected a moment after the page loads
   hasExtension.value = Boolean(window.nostr);

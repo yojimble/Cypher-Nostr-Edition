@@ -1,7 +1,7 @@
 import { bech32 } from "bech32";
 import { resolveInboxRelays } from "./nostrRelays";
 import { stockUrl } from "./stock";
-import { royalMailUrl } from "./royalMailLink";
+import { paidUrl } from "./paidLink";
 import setup from "../config/setup.json";
 import { wrapEvent } from "nostr-tools/nip17";
 import { SimplePool } from "nostr-tools/pool";
@@ -36,8 +36,8 @@ export const buildOrderMessage = ({
   totals,
   timestamp,
   siteUrl = globalThis.location?.origin,
-  // card orders are sent by the server, so their message needs no link
-  royalMailLink = true,
+  // orders confirmed by the server only need the stock link
+  paidLink = true,
 }) => {
   const safeItems = Array.isArray(items) ? items : [];
   const itemLines = safeItems.length
@@ -46,7 +46,7 @@ export const buildOrderMessage = ({
 
   const link = stockUrl(siteUrl, orderId, safeItems);
 
-  const message = [
+  const lines = [
     `Order ID: ${orderId || "unknown"}`,
     `Checkout mode: ${checkoutMode || "unknown"}`,
     `Timestamp: ${new Date(timestamp || Date.now()).toISOString()}`,
@@ -70,23 +70,23 @@ export const buildOrderMessage = ({
     `Shipping: ${Number(totals.shippingFiat || 0).toFixed(2)} ${totals.fiatSymbol || totals.fiatCurrency || ""}`,
     `Total fiat: ${Number(totals.totalFiat || 0).toFixed(2)} ${totals.fiatSymbol || totals.fiatCurrency || ""}`,
     `Total BTC: ${Number(totals.totalBtc || 0).toFixed(8)} BTC`,
-    ...(link ? ["", `Update stock once paid: ${link}`] : []),
   ].join("\n");
 
-  const postLink =
-    royalMailLink && setup.royalmail?.link && checkoutMode !== "local"
-      ? royalMailUrl(siteUrl, {
-          orderId,
-          customer,
-          items: safeItems,
-          subtotal: totals.subtotalFiat,
-          shipping: totals.shippingFiat,
-          currency: setup.fiat.denomination,
-        })
-      : "";
-  const withLink = `${message}\nSend to Royal Mail once paid: ${postLink}`;
-  // Discord refuses messages over 2000 characters, so a very long order goes without
-  return postLink && withLink.length <= 1950 ? withLink : message;
+  const withStockLink = link ? `${lines}\n\nUpdate stock once paid: ${link}` : lines;
+  if (!paidLink || !setup.paidLink?.enabled) return withStockLink;
+
+  const url = paidUrl(siteUrl, {
+    orderId,
+    mode: checkoutMode,
+    customer,
+    items: safeItems,
+    subtotal: totals.subtotalFiat,
+    shipping: totals.shippingFiat,
+    currency: setup.fiat.denomination,
+  });
+  const withPaidLink = `${lines}\n\nOnce paid, open: ${url}`;
+  // Discord refuses messages over 2000 characters, so a very long order keeps the short link
+  return url && withPaidLink.length <= 1950 ? withPaidLink : withStockLink;
 };
 
 const sendNostrOrderDm = async (payload, config) => {

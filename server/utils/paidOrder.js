@@ -5,13 +5,14 @@ import {
   buildOrderMessage,
   dispatchOrderNotification,
 } from "../../utils/orderDispatch.js";
+import { sendOrderEmails } from "./email.js";
 import { sendToRoyalMail } from "./royalMail.js";
 
 // "flags" is what the payment already records as done and "mark" records more:
 // payment services repeat their calls and there is no database here
 export const sendPaidOrder = async (event, { order, heading, flags, mark }) => {
   const message = buildOrderMessage({
-    royalMailLink: false,
+    paidLink: false,
     orderId: order.orderId,
     checkoutMode: order.mode,
     customer: order.customer,
@@ -56,4 +57,11 @@ export const sendPaidOrder = async (event, { order, heading, flags, mark }) => {
     // the order is out; failing now would only send it again
     console.error(error.message);
   }
+  // after the order is marked as sent, so a repeated notice doesn't email twice
+  await sendOrderEmails({
+    order,
+    text: `${heading}\n\n${message}${royalMail}`,
+    config: setup,
+    env: process.env,
+  });
 };

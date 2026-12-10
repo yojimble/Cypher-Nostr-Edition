@@ -1,4 +1,4 @@
-// The "send to Royal Mail" link in a Lightning or Bitcoin order message. The
+// The "once paid" link in an order message from the built-in cart. The
 // order travels in the part after "#", which browsers don't send to the host.
 
 const cut = (value, max) => String(value ?? "").slice(0, max);
@@ -16,9 +16,9 @@ const fromBase64Url = (data) =>
     ),
   );
 
-const FIELDS = ["name", "email", "address", "apartment", "city", "postalcode", "region", "country"];
+const FIELDS = ["name", "email", "address", "apartment", "city", "postalcode", "region", "country", "localidentity"];
 
-export const royalMailUrl = (siteUrl, order) => {
+export const paidUrl = (siteUrl, order) => {
   if (!siteUrl) return "";
   const data = [
     order.orderId,
@@ -27,24 +27,27 @@ export const royalMailUrl = (siteUrl, order) => {
       Number(i.amount || i.quantity || 1),
       cut(i.title || i.name || "Item", 40),
       cut(i.variation, 20),
+      i.d || "",
     ]),
     Number(order.subtotal || 0),
     Number(order.shipping || 0),
     order.currency,
+    order.mode,
   ];
-  return `${siteUrl}/royalmail#${toBase64Url(JSON.stringify(data))}`;
+  return `${siteUrl}/paid#${toBase64Url(JSON.stringify(data))}`;
 };
 
-export const readRoyalMailData = (data) => {
-  const [orderId, customer, items, subtotal, shipping, currency] = JSON.parse(
+export const readPaidData = (data) => {
+  const [orderId, customer, items, subtotal, shipping, currency, mode] = JSON.parse(
     fromBase64Url(data),
   );
   return {
     orderId,
     customer: Object.fromEntries(FIELDS.map((f, i) => [f, customer[i] || ""])),
-    items: items.map(([amount, title, variation]) => ({ amount, title, variation })),
+    items: items.map(([amount, title, variation, d]) => ({ amount, title, variation, d })),
     subtotal,
     shipping,
     currency,
+    mode,
   };
 };

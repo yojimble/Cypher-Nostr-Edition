@@ -78,10 +78,16 @@
     "enabled": false
   },
   "royalmail": {
-    "enabled": false,
-    "link": false
+    "enabled": false
   },
   "btcpay": {
+    "enabled": false
+  },
+  "email": {
+    "merchant": false,
+    "customer": false
+  },
+  "paidLink": {
     "enabled": false
   }
 }

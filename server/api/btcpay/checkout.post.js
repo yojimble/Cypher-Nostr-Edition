@@ -42,6 +42,8 @@ export default defineEventHandler(async (event) => {
           orderId: `${setup.name} ${order.orderId}`,
           itemDesc: `${setup.name} order ${order.orderId}`,
           shop: setup.nostradmin,
+          // lets BTCPay's own email rules write to the customer
+          buyerEmail: order.customer.email || undefined,
           order,
         },
         checkout: {
