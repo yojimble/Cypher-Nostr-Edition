@@ -160,6 +160,27 @@ Every order already reaches you as a Nostr message. Email is optional, and there
 
 Shops sharing one BTCPay store also share its rules and sender. Stripe can send its own receipts for card payments, from its email settings.
 
+#### Card receipts from Stripe
+
+In Stripe, out of the sandbox, open [customer email settings](https://dashboard.stripe.com/settings/emails) and turn on **Successful payments**. The shop already passes Stripe the customer's email. Set your shop name and logo under **Branding**.
+
+#### Forwarding BTCPay's email by hand
+
+If you would rather send BTCPay confirmations yourself, make the rule send to you and word it so it can be forwarded:
+
+```
+Subject: Your order {Invoice.OrderId}
+
+Thank you for your order. We have received your payment.
+
+Order: {Invoice.Metadata.itemDesc}
+Amount: {Invoice.Price} {Invoice.Currency}
+
+Send to: {Invoice.Metadata.buyerEmail}
+```
+
+Copy the address from the last line and delete that line before forwarding. The email does not list the items.
+
 #### Option 2: the shop sends them, with Resend (card and BTCPay orders)
 
 
