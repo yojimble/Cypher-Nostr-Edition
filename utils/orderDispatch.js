@@ -74,7 +74,7 @@ export const buildOrderMessage = ({
     `Total BTC: ${Number(totals.totalBtc || 0).toFixed(8)} BTC`,
   ].join("\n");
 
-  const withStockLink = link ? `${lines}\n\nUpdate stock once paid: ${link}` : lines;
+  const withStockLink = link ? `${lines}\n\nUpdate stock once paid:\n${link}` : lines;
   if (!paidLink || !setup.paidLink?.enabled) return withStockLink;
 
   const url = paidUrl(siteUrl, {
@@ -86,7 +86,7 @@ export const buildOrderMessage = ({
     shipping: totals.shippingFiat,
     currency: setup.fiat.denomination,
   });
-  const withPaidLink = `${lines}\n\nOnce paid, open: ${url}`;
+  const withPaidLink = `${lines}\n\nOnce paid, open:\n${url}`;
   // Discord refuses messages over 2000 characters, so a very long order keeps the short link
   return url && withPaidLink.length <= 1950 ? withPaidLink : withStockLink;
 };
