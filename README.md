@@ -139,7 +139,29 @@ Paid card and BTCPay orders for posting are added to Click & Drop. You still pay
 
 The order message says whether the order was added. If it says **NOT added**, enter it by hand.
 
-### Order emails (Resend)
+### Order emails
+
+Every order already reaches you as a Nostr message. Email is optional, and there are two ways to add it. Use one for each kind of email, or people get it twice.
+
+#### Option 1: BTCPay's own emails (BTCPay orders only)
+
+1. In your BTCPay store, set up email sending (SMTP) under its email settings, unless the server already provides it. The sender address is whatever you set there.
+2. Add an email rule with the trigger **Invoice Settled**. To email yourself, enter your address as the recipient. To email the customer, tick the option to send to the buyer.
+3. These lines can go in the message to yourself:
+
+   ```
+   Shop and order: {Invoice.Metadata.itemDesc}
+   Customer email: {Invoice.Metadata.buyerEmail}
+   Amount: {Invoice.Price} {Invoice.Currency}
+   Invoice: {Invoice.Id}
+   ```
+
+   Use `Paid: {Invoice.OrderId}` as the subject.
+
+Shops sharing one BTCPay store also share its rules and sender. Stripe can send its own receipts for card payments, from its email settings.
+
+#### Option 2: the shop sends them, with Resend (card and BTCPay orders)
+
 
 Paid card and BTCPay orders can be emailed to you, and a confirmation emailed to the customer. Orders from the built-in Lightning cart are not emailed by themselves (see "Without BTCPay" below).
 
