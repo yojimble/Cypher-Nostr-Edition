@@ -365,24 +365,6 @@
 
                   <div class="sm:col-span-2">
                     <label
-                      for="company"
-                      class="block text-sm font-medium text-gray-700 dark:text-white"
-                      >{{ t("Company") }}</label
-                    >
-                    <div class="mt-1">
-                      <input
-                        type="text"
-                        v-model="company"
-                        id="company"
-                        name="company"
-                        autocomplete="comapany"
-                        class="block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm dark:text-black"
-                      />
-                    </div>
-                  </div>
-
-                  <div class="sm:col-span-2">
-                    <label
                       for="email"
                       class="block text-sm font-medium text-gray-700 dark:text-white"
                       >{{ t("Email") }}</label
@@ -681,7 +663,7 @@
                               {{ firstname }} {{ lastname }}</span
                             >
                             <span class="block"
-                              >{{ company }} {{ email }}
+                              >{{ email }}
                             </span>
                             <span class="block"
                               >{{ address }} {{ apartment }}</span
@@ -968,7 +950,6 @@ const phone = ref("");
 
 const firstname = ref("");
 const lastname = ref("");
-const company = ref("");
 const email = ref("");
 const address = ref("");
 const apartment = ref("");
@@ -1160,7 +1141,6 @@ const timenow = Date.now();
 const formData = ref({
   firstname: firstname,
   lastname: lastname,
-  company: company,
   email: email,
   address: address,
   apartment: apartment,
